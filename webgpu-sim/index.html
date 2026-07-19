@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e9">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23171713%22/><circle cx=%2218%22 cy=%2232%22 r=%227%22 fill=%22%23d6ff3f%22/><circle cx=%2238%22 cy=%2222%22 r=%227%22 fill=%22%23325dff%22/><circle cx=%2242%22 cy=%2243%22 r=%227%22 fill=%22%23ff675d%22/></svg>">
+  <title>Tiny World · WebGPU Physics Sampler</title>
+  <meta name="description" content="Run a 50M-parameter physics transformer and hand-rolled FSQ video codec entirely in your browser with WebGPU.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Tiny World home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>TINY WORLD</span>
+    </a>
+    <div class="header-meta">
+      <span class="status-dot" id="headerDot"></span>
+      <span id="headerStatus">MODEL SLEEPING</span>
+      <span class="header-rule"></span>
+      <span>STEP <strong id="checkpointStep">10014</strong></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="pageTitle">
+      <div>
+        <p class="eyebrow">A generative physics instrument</p>
+        <h1 id="pageTitle">Set the scene.<br><em>Let it dream.</em></h1>
+      </div>
+      <p class="intro-copy">Four seconds of real simulated motion go in. Four seconds of model-imagined motion come out. Every transformer layer, sampled token, and decoded pixel stays on this machine.</p>
+    </section>
+
+    <section class="workbench">
+      <div class="stage-column">
+        <div class="stage-shell">
+          <div class="stage-topline">
+            <span id="sceneLabel">Waiting for a scene</span>
+            <span class="stage-phase" id="stagePhase">PROMPT · 0.0s</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="worldCanvas" width="256" height="256" aria-label="Generated physics video"></canvas>
+            <div class="canvas-placeholder" id="canvasPlaceholder">
+              <div class="orbit-icon"><span></span></div>
+              <p>Load the local model to begin</p>
+            </div>
+            <div class="corner corner-a"></div><div class="corner corner-b"></div>
+            <div class="corner corner-c"></div><div class="corner corner-d"></div>
+          </div>
+          <div class="transport">
+            <button class="icon-button" id="playButton" type="button" aria-label="Play or pause" disabled>
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
+              <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+            </button>
+            <div class="timeline-wrap">
+              <div class="timeline-labels"><span>PHYSICS PROMPT</span><span>MODEL CONTINUATION</span></div>
+              <div class="timeline-track"><span></span><span></span><i id="timelinePlayhead"></i></div>
+              <input id="scrubber" type="range" min="0" max="63" step="1" value="0" aria-label="Video frame" disabled>
+            </div>
+            <output class="timecode" id="timecode">00:00.0</output>
+          </div>
+        </div>
+
+        <div class="metrics-strip" aria-live="polite">
+          <div><span>TRANSFORMER</span><strong>50.62M</strong></div>
+          <div><span>LATENT / FRAME</span><strong>64 TOKENS</strong></div>
+          <div><span>KV CACHE</span><strong id="kvMetric">—</strong></div>
+          <div><span>DECODE</span><strong id="decodeMetric">—</strong></div>
+        </div>
+      </div>
+
+      <aside class="controls" aria-label="Simulation controls">
+        <div class="panel-heading">
+          <span>01</span>
+          <div><p>Initial conditions</p><h2>Compose the prompt</h2></div>
+        </div>
+
+        <label class="field-label" for="ballCount">BALLS</label>
+        <div class="select-wrap">
+          <select id="ballCount">
+            <option value="random">Random 1–6</option>
+            <option value="0">0 · empty</option>
+            <option value="1">1 ball</option>
+            <option value="2">2 balls</option>
+            <option value="3">3 balls</option>
+            <option value="4">4 balls</option>
+            <option value="5">5 balls</option>
+            <option value="6">6 balls</option>
+          </select>
+        </div>
+
+        <label class="field-label" for="promptVariant">PHYSICS SEED</label>
+        <div class="select-wrap">
+          <select id="promptVariant"></select>
+        </div>
+
+        <div class="scene-facts" id="sceneFacts">
+          <p><span>Colors</span><strong>—</strong></p>
+          <p><span>Mean speed</span><strong>—</strong></p>
+          <p><span>Observed</span><strong>4.0 seconds</strong></p>
+        </div>
+
+        <div class="panel-rule"></div>
+        <div class="panel-heading compact">
+          <span>02</span>
+          <div><p>Sampling</p><h2>Shape the uncertainty</h2></div>
+        </div>
+
+        <div class="slider-field">
+          <div><label for="temperature">TEMPERATURE</label><output id="temperatureValue">0.80</output></div>
+          <input id="temperature" type="range" min="0" max="1.5" step="0.05" value="0.8">
+          <p>Zero is greedy; higher values invite stranger futures.</p>
+        </div>
+        <div class="slider-field">
+          <div><label for="minP">MIN-P</label><output id="minPValue">0.05</output></div>
+          <input id="minP" type="range" min="0" max="0.2" step="0.01" value="0.05">
+          <p>Discard tokens far below the most likely choice.</p>
+        </div>
+        <label class="field-label" for="randomSeed">RANDOM SEED</label>
+        <input class="number-input" id="randomSeed" type="number" min="0" max="4294967295" step="1" value="42">
+
+        <div class="action-stack">
+          <button class="button secondary" id="loadButton" type="button"><span>Load local model</span><small>~79 MB ON FIRST VISIT</small></button>
+          <button class="button primary" id="sampleButton" type="button" disabled><span>Sample the next 4 seconds</span><b aria-hidden="true">→</b></button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="run-console" aria-live="polite">
+      <div class="progress-line"><span id="progressBar"></span></div>
+      <div class="run-copy"><span id="runPhase">IDLE</span><p id="runDetail">The app is static. No server receives your prompt or generated video.</p><strong id="runMetric">—</strong></div>
+      <details>
+        <summary>Inference log</summary>
+        <pre id="inferenceLog">Tiny World browser runtime ready.</pre>
+      </details>
+    </section>
+
+    <section class="about-grid">
+      <article><span>01 / ENCODE</span><h3>32 observed frames</h3><p>A hand-rolled WebGPU 8×8×6 FSQ encoder turns each 256px frame into 64 discrete symbols from a 15,625-token visual vocabulary.</p></article>
+      <article><span>02 / PREDICT</span><h3>2,081 new tokens</h3><p>An 11-layer, 512-wide causal transformer continues the grammar-constrained sequence with group-int8 weights and a GPU-resident KV cache.</p></article>
+      <article><span>03 / DECODE</span><h3>64 frames, one world</h3><p>The matching raw-WebGPU FSQ decoder reconstructs both the supplied prompt and imagined continuation for seamless eight-second playback at 8 FPS.</p></article>
+    </section>
+  </main>
+
+  <footer>
+    <p>TINY WORLD · LOCAL WEBGPU EXPERIMENT</p>
+    <p>Static HTML / JavaScript · no upload, no backend</p>
+    <p><a href="https://github.com/N8python/claude-recital">WebGPU kernel reference ↗</a></p>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

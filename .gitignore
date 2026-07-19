@@ -1,0 +1,71 @@
+# macOS and editor metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local environments and secrets
+.env
+.env.*
+!.env.example
+.venv/
+.venv-*/
+venv/
+env/
+
+# Python caches, packaging, and test output
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# JavaScript dependencies and tool caches
+node_modules/
+.cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Generated datasets, training runs, and experiment tracking
+artifacts/
+data/
+datasets/
+runs/
+checkpoints/
+lang_data/
+logs/
+wandb/
+*.log
+
+# Learned weights, exported runtimes, and numeric caches
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+*.q8
+*.npy
+*.npz
+*.u32
+*.f32
+
+# Generated media and browser benchmark output
+*.mp4
+*.webm
+*.gif
+webgpu-sim/vendor/
+webgpu-sim/debug/
+webgpu-sim/output-*.png

@@ -1,0 +1,91 @@
+{
+  "format": "tinyworld-webgpu-bundle-v1",
+  "checkpoint_step": 10014,
+  "transformer": {
+    "path": "physics-transformer-step0010014.q8",
+    "bytes": 53845338,
+    "sha256": "e4b8e540e0e3061ca36c070825ab5aa3046aeb7150c72171d74423d6073b34eb",
+    "quantized_tensors": 79,
+    "float_tensors": 45,
+    "source_sha256": "a3c3f653b82873d8757b393f417f592a1de95d0f9e9a8073e6147068f35dace5",
+    "config": {
+      "vocab_size": 15629,
+      "hidden_size": 512,
+      "num_hidden_layers": 11,
+      "intermediate_size": 1536,
+      "num_attention_heads": 4,
+      "num_key_value_heads": 2,
+      "head_dim": 128,
+      "rms_norm_eps": 1e-06,
+      "max_position_embeddings": 4162,
+      "rope_theta": 1000000.0,
+      "bos_token_id": 15625,
+      "eos_token_id": 15626,
+      "pad_token_id": 15627
+    },
+    "grammar": {
+      "fsq_codebook_size": 15625,
+      "tokens_per_frame": 64,
+      "frame_start_token_id": 15628,
+      "document_tokens": 4162,
+      "frames": 64
+    }
+  },
+  "decoder": {
+    "path": "fsq-decoder.onnx",
+    "bytes": 13380413,
+    "sha256": "238bb3046439cb0c1ee588d494a78b92d9dd2e44bfd41c1566bc07ae6c62e742",
+    "source_sha256": "8562c5b69d151904404f964275a1a31df8a4ef1399f125a7785b7d7a2fdd7188",
+    "checkpoint_epoch": 3,
+    "checkpoint_global_step": 1053,
+    "parameter_count": 3323907,
+    "latent_shape": [
+      8,
+      8,
+      6
+    ],
+    "levels": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "onnx_cpu_max_abs_error": 8.0108642578125e-05
+  },
+  "codec": {
+    "path": "fsq-codec-f32.bin",
+    "bytes": 23933684,
+    "sha256": "1063647eb0740da2eb49a46cc1def126f83b76a6d77fe749ced79a58fb927536",
+    "parameter_count": 5977257,
+    "checkpoint_epoch": 3,
+    "checkpoint_global_step": 1053,
+    "config": {
+      "image_size": 256,
+      "latent_size": 8,
+      "base_channels": 32,
+      "channel_multipliers": [
+        1,
+        1,
+        2,
+        2,
+        4,
+        4,
+        4
+      ],
+      "num_res_blocks": 2,
+      "levels": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "group_norm_epsilon": 1e-06,
+      "fsq_epsilon": 0.001
+    },
+    "format": "tinyworld-fsq-codec-f32-v1"
+  }
+}
